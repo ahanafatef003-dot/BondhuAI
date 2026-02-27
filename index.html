@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni-Bondhu AI | Final Login Fix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #080a0f; color: #e2e8f0; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+        .sidebar-transition { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        #sidebar { position: fixed; height: 100vh; left: 0; top: 0; z-index: 100; transform: translateX(-100%); width: 300px; }
+        #sidebar.open { transform: translateX(0); }
+        main { width: 100%; transition: padding-left 0.4s ease; }
+        @media (min-width: 1024px) { #sidebar.open + main { padding-left: 300px; } }
+        .chat-bubble-user { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border-top-right-radius: 4px; }
+        .chat-bubble-ai { background: #1a1f2e; border: 1px solid rgba(255,255,255,0.05); border-top-left-radius: 4px; }
+    </style>
+</head>
+<body class="flex">
+
+    <div id="backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-[90] hidden opacity-0 transition-opacity"></div>
+
+    <aside id="sidebar" class="sidebar-transition bg-[#0f1219] flex flex-col border-r border-white/5">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <span class="font-bold text-sm tracking-tight text-white uppercase italic">Omni-Bondhu</span>
+            </div>
+            <button onclick="startNewChat()" class="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg active:scale-95">
+                <i class="fas fa-plus text-xs"></i> Notun Adda
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 custom-scrollbar">
+            <p class="text-[10px] uppercase text-slate-500 font-bold px-3 py-2 tracking-widest mb-2">Recent Chats</p>
+            <div id="chatHistory" class="space-y-1 pb-4"></div>
+        </div>
+
+        <div class="p-4 border-t border-white/5 bg-[#0a0d13]">
+            <div id="authArea">
+                <button id="signInBtn" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-3 rounded-xl font-bold transition-all border border-white/5 cursor-pointer">
+                    <i class="fas fa-user-circle text-lg"></i> Sign In
+                </button>
+                <p class="text-[9px] text-slate-500 mt-2 text-center">Click korle account list ashbe</p>
+            </div>
+
+            <div id="userInfoArea" class="hidden">
+                <div class="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/5">
+                    <img id="userAvatar" src="" class="w-10 h-10 rounded-full border border-indigo-500/30">
+                    <div class="flex flex-col truncate flex-1">
+                        <span id="userName" class="text-xs font-bold text-white truncate">Loading...</span>
+                        <button id="signOutBtn" class="text-[10px] text-pink-500 text-left hover:text-pink-400">Sign Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="h-screen flex flex-col relative">
+        <header class="h-16 flex items-center px-4 md:px-8 justify-between bg-black/50 backdrop-blur-md border-b border-white/5 sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl text-white">
+                    <i class="fas fa-bars-staggered"></i>
+                </button>
+                <h2 class="text-sm font-bold text-white tracking-tight">Bondhu AI <span id="syncBadge" class="text-[9px] ml-2 px-2 py-0.5 bg-slate-500/10 text-slate-400 rounded-full italic border border-white/5">Local</span></h2>
+            </div>
+        </header>
+
+        <div id="chatContainer" class="flex-1 overflow-y-auto custom-scrollbar">
+            <div id="messagesList" class="max-w-4xl mx-auto p-4 md:p-10 space-y-8 pb-32"></div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 md:p-8 pointer-events-none bg-gradient-to-t from-[#080a0f] to-transparent">
+            <div class="max-w-3xl mx-auto pointer-events-auto">
+                <form id="chatForm" class="relative group">
+                    <textarea id="userInput" rows="1" placeholder="Ki obostha bondhu? Kisu bol..." class="w-full bg-[#12161f] border border-white/5 rounded-2xl py-4 pl-6 pr-14 focus:outline-none focus:border-indigo-500 transition-all text-sm text-slate-200 placeholder-slate-500 shadow-2xl resize-none max-h-32"></textarea>
+                    <button type="submit" class="absolute right-3 bottom-3 w-10 h-10 bg-white text-black rounded-xl flex items-center justify-center hover:bg-indigo-50 transition-all active:scale-95 shadow-lg">
+                        <i class="fas fa-arrow-up"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        
+        // Force Google to show account list every time
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omni-bondhu-final';
+        const apiKey = "AIzaSyDjewRaeB7Efr3Q6cYcmffpzZ_92Kl6SF8";
+
+        let user = null;
+        let chats = [];
+        let currentChatId = null;
+
+        // SIGN IN FIX: Direct listener inside the module
+        document.getElementById('signInBtn').onclick = async () => {
+            console.log("Sign In Attempting...");
+            try {
+                // First ensure persistence
+                await setPersistence(auth, browserLocalPersistence);
+                // Launch popup
+                const result = await signInWithPopup(auth, provider);
+                console.log("Success:", result.user.displayName);
+            } catch (error) {
+                console.error("Login Error:", error.code, error.message);
+                if (error.code === 'auth/popup-blocked') {
+                    alert("Bondhu, tor browser popup block korse! Address bar theke popup allow kor.");
+                } else if (error.code === 'auth/unauthorized-domain') {
+                    alert("Bondhu, tor domain (GitHub URL) Firebase-e authorized na. Firebase console theke authorized domains-e tor site add kor.");
+                } else {
+                    alert("Kisu ekta vul hoise: " + error.message);
+                }
+            }
+        };
+
+        document.getElementById('signOutBtn').onclick = () => signOut(auth);
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) {
+                document.getElementById('authArea').classList.add('hidden');
+                document.getElementById('userInfoArea').classList.remove('hidden');
+                document.getElementById('userAvatar').src = user.photoURL || '';
+                document.getElementById('userName').innerText = user.displayName;
+                document.getElementById('syncBadge').innerText = "Cloud Active";
+                document.getElementById('syncBadge').classList.replace('text-slate-400', 'text-indigo-400');
+                loadCloudChats();
+            } else {
+                document.getElementById('authArea').classList.remove('hidden');
+                document.getElementById('userInfoArea').classList.add('hidden');
+                document.getElementById('syncBadge').innerText = "Local";
+                chats = JSON.parse(localStorage.getItem('ob_chats_final')) || [{
+                    id: Date.now(),
+                    title: "Bondhur Sathe Adda",
+                    messages: [{ role: 'assistant', content: 'Ki obostha! Sign in koro jate chat gulo cloud-e save thake.' }],
+                    timestamp: Date.now()
+                }];
+                currentChatId = chats[0].id;
+                renderAll();
+            }
+        });
+
+        async function loadCloudChats() {
+            if (!user) return;
+            const q = collection(db, 'artifacts', appId, 'users', user.uid, 'chats');
+            onSnapshot(q, (snapshot) => {
+                chats = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (!currentChatId && chats.length > 0) currentChatId = chats[0].id;
+                else if (chats.length === 0) window.startNewChat();
+                renderAll();
+            });
+        }
+
+        window.startNewChat = async () => {
+            const newChat = { title: "Notun Adda", messages: [], timestamp: Date.now() };
+            if (user) {
+                const docRef = await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'chats'), newChat);
+                currentChatId = docRef.id;
+            } else {
+                newChat.id = Date.now();
+                chats.unshift(newChat);
+                currentChatId = newChat.id;
+                localStorage.setItem('ob_chats_final', JSON.stringify(chats));
+                renderAll();
+            }
+        };
+
+        function renderAll() {
+            const history = document.getElementById('chatHistory');
+            history.innerHTML = '';
+            chats.sort((a,b) => b.timestamp - a.timestamp).forEach(chat => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-3 rounded-xl mb-1 text-xs truncate ${chat.id === currentChatId ? 'bg-white/10 text-white' : 'text-slate-400'}`;
+                btn.onclick = () => { currentChatId = chat.id; renderAll(); };
+                btn.innerText = chat.title || "Empty Chat";
+                history.appendChild(btn);
+            });
+
+            const chat = chats.find(c => c.id === currentChatId);
+            const list = document.getElementById('messagesList');
+            list.innerHTML = '';
+            if(chat) {
+                chat.messages.forEach(m => {
+                    const d = document.createElement('div');
+                    d.className = `flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`;
+                    d.innerHTML = `<div class="p-3 rounded-2xl max-w-[80%] text-sm ${m.role === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-ai text-slate-200'}">${m.content}</div>`;
+                    list.appendChild(d);
+                });
+            }
+            document.getElementById('chatContainer').scrollTo({ top: 99999 });
+        }
+
+        document.getElementById('chatForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('userInput');
+            const val = input.value.trim();
+            if(!val || !currentChatId) return;
+
+            const chat = chats.find(c => c.id === currentChatId);
+            if(chat.messages.length === 0) chat.title = val.substring(0, 20);
+            chat.messages.push({ role: 'user', content: val });
+            input.value = '';
+            renderAll();
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: val }] }] })
+            });
+            const data = await res.json();
+            const aiTxt = data.candidates[0].content.parts[0].text;
+            chat.messages.push({ role: 'assistant', content: aiTxt });
+
+            if (user) {
+                await updateDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'chats', currentChatId), { messages: chat.messages });
+            } else {
+                localStorage.setItem('ob_chats_final', JSON.stringify(chats));
+            }
+            renderAll();
+        };
+
+        window.toggleSidebar = () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('backdrop').classList.toggle('hidden');
+        };
+    </script>
+</body>
+</html>
+
